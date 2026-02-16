@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Cart | foodapp{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .cart-item-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: var(--transition);
+        border: 1px solid #f0f0f0;
+    }
+
+    .cart-item-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 12px;
+        object-fit: cover;
+        margin-right: 1.5rem;
+    }
+
+    .cart-item-details {
+        flex: 1;
+    }
+
+    .cart-item-name {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .cart-item-options {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .cart-item-price {
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .cart-controls-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        min-width: 120px;
+    }
+
+    .quantity-control {
+        background-color: #fff;
+        border: 1px solid #d4d5d9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 100px;
+        padding: 6px 12px;
+        font-weight: 700;
+        color: var(--primary-red);
+        width: 100px;
+        margin-bottom: 0.75rem;
+    }
+
+    .control-btn {
+        cursor: pointer;
+        padding: 0 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remove-btn {
+        color: #999;
+        font-size: 0.8rem;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        transition: color 0.2s;
+    }
+
+    .remove-btn:hover {
+        color: var(--primary-red);
+    }
+
+    .summary-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        border: 1px solid #f0f0f0;
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        color: var(--text-muted);
+    }
+
+    .summary-total {
+        border-top: 1px dashed #ddd;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        color: var(--text-dark);
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .empty-cart-section {
+        padding: 5rem 1rem;
+        text-align: center;
+    }
+
+    .empty-cart-img {
+        width: 200px;
+        opacity: 0.6;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-container animate-fade-in">
+    <h2 class="fw-bold mb-4">My Cart <span class="text-muted small">({{ cart_count }} Items)</span></h2>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div id="cart-items-list">
+                {% for item in cart_items %}
+                <div class="cart-item-card" id="cart-item-{{ item.food.id }}">
+                    <img src="{% if item.food.image %}{{ item.food.image.url }}{% else %}https://via.placeholder.com/100x100{% endif %}"
+                        class="cart-item-img border" alt="{{ item.food.name }}">
+
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">{{ item.food.name }}</div>
+                        <div class="cart-item-options">
+                            {% if item.options %}
+                            {{ item.options|join:", " }}
+                            {% else %}
+                            No add-ons
+                            {% endif %}
+                        </div>
+                        <div class="cart-item-price">₹{{ item.price }}</div>
+                    </div>
+
+                    <div class="cart-controls-wrapper">
+                        <div class="quantity-control">
+                            <span class="control-btn btn-decrease" data-item-id="{{ item.food.id }}">
+                                <i class="fas fa-minus"></i>
+                            </span>
+                            <span id="qty-text-{{ item.food.id }}">{{ item.quantity }}</span>
+                            <span class="control-btn btn-increase" data-item-id="{{ item.food.id }}">
+                                <i class="fas fa-plus"></i>
+                            </span>
+                        </div>
+                        <button class="remove-btn btn-remove" data-item-id="{{ item.food.id }}">
+                            <i class="far fa-trash-alt me-1"></i> Remove
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="summary-card">
+                <h5 class="fw-bold mb-4">Order Summary</h5>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹<span id="summary-subtotal">{{ subtotal }}</span></span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span>₹<span id="summary-delivery">{{ delivery_fee }}</span></span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (5%)</span>
+                    <span>₹<span id="summary-tax">{{ tax }}</span></span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Grand Total</span>
+                    <span>₹<span id="summary-grand-total">{{ grand_total }}</span></span>
+                </div>
+                <button class="btn btn-primary-red w-100 py-3 mt-4 fw-bold rounded-pill">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart-section">
+        <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-cart-2130356-1800917.png"
+            class="empty-cart-img" alt="Empty Cart">
+        <h3 class="fw-bold">Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added anything to your cart yet.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary-red px-5 py-2 rounded-pill fw-bold">Browse Restaurants</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).on('click', '.btn-increase', function () {
+        const itemId = $(this).data('item-id');
+        updateCartQuantity(itemId, 'increase');
+    });
+
+    $(document).on('click', '.btn-decrease', function () {
+        const itemId = $(this).data('item-id');
+        updateCartQuantity(itemId, 'decrease');
+    });
+
+    $(document).on('click', '.btn-remove', function () {
+        const itemId = $(this).data('item-id');
+        removeCartItem(itemId);
+    });
+
+    function updateCartQuantity(itemId, action) {
+        $.ajax({
+            url: "{% url 'update_cart' %}",
+            type: "POST",
+            data: {
+                'item_id': itemId,
+                'action': action
+            },
+            success: function (response) {
+                if (response.status === 'success') {
+                    if (response.quantity > 0) {
+                        $(`#qty-text-${itemId}`).text(response.quantity);
+                    } else {
+                        $(`#cart-item-${itemId}`).fadeOut(300, function () {
+                            $(this).remove();
+                            if ($('#cart-items-list').children().length === 0) {
+                                location.reload();
+                            }
+                        });
+                    }
+                    updateSummary(response);
+                    updateGlobalCartCount(response.cart_count);
+                }
+            }
+        });
+    }
+
+    function removeCartItem(itemId) {
+        $.ajax({
+            url: "{% url 'remove_from_cart' %}",
+            type: "POST",
+            data: {
+                'item_id': itemId
+            },
+            success: function (response) {
+                if (response.status === 'success') {
+                    $(`#cart-item-${itemId}`).fadeOut(300, function () {
+                        $(this).remove();
+                        if ($('#cart-items-list').children().length === 0) {
+                            location.reload();
+                        }
+                    });
+                    updateSummary(response);
+                    updateGlobalCartCount(response.cart_count);
+                }
+            }
+        });
+    }
+
+    function updateSummary(data) {
+        $('#summary-subtotal').text(data.subtotal);
+        $('#summary-delivery').text(data.delivery_fee);
+        $('#summary-tax').text(data.tax);
+        $('#summary-grand-total').text(data.grand_total);
+    }
+</script>
+{% endblock %}

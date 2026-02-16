@@ -1,0 +1,98 @@
+[
+  {
+    "model": "restaurant.restaurant",
+    "pk": 1,
+    "fields": {
+      "name": "Chole Bhature",
+      "rating": 4.2,
+      "category": "Veg",
+      "price_per_item": 200,
+      "distance": 3.5,
+      "image": "restaurant_images/meghana.jpg"
+    }
+  },
+  {
+    "model": "restaurant.restaurant",
+    "pk": 2,
+    "fields": {
+      "name": "Burger King",
+      "rating": 4.1,
+      "category": "Mixed",
+      "price_per_item": 150,
+      "distance": 2.1,
+      "image": "restaurant_images/burger_king.jpg"
+    }
+  },
+  {
+    "model": "restaurant.restaurant",
+    "pk": 3,
+    "fields": {
+      "name": "Hyderabadi Biryani",
+      "rating": 4.5,
+      "category": "Non-Veg",
+      "price_per_item": 300,
+      "distance": 4.8,
+      "image": "restaurant_images/biryani_res.jpg"
+    }
+  },
+  {
+    "model": "restaurant.fooditem",
+    "pk": 1,
+    "fields": {
+      "restaurant": 1,
+      "name": "Chole Bhature",
+      "price": 120,
+      "description": "Crispy fried bread served with spicy chickpea curry.",
+      "is_veg": true,
+      "image": "food_images/chole_bhature.jpg"
+    }
+  },
+  {
+    "model": "restaurant.fooditem",
+    "pk": 2,
+    "fields": {
+      "restaurant": 1,
+      "name": "Paneer Tikka",
+      "price": 250,
+      "description": "Grilled cottage cheese cubes marinated in spices.",
+      "is_veg": true,
+      "image": "food_images/paneer_tikka.jpg"
+    }
+  },
+  {
+    "model": "restaurant.fooditem",
+    "pk": 3,
+    "fields": {
+      "restaurant": 2,
+      "name": "Whopper",
+      "price": 180,
+      "description": "Flame-grilled chicken patty topped with juicy tomatoes, fresh lettuce.",
+      "is_veg": false,
+      "image": "food_images/whopper.jpg"
+    }
+  },
+  {
+    "model": "restaurant.fooditem",
+    "pk": 4,
+    "fields": {
+      "restaurant": 2,
+      "name": "Veggie Burger",
+      "price": 120,
+      "description": "Delicious plant-based patty with fresh veggies.",
+      "is_veg": true,
+      "image": "food_images/veggie_burger.jpg"
+    }
+  },
+  {
+    "model": "restaurant.fooditem",
+    "pk": 5,
+    "fields": {
+      "restaurant": 3,
+      "name": "Chicken Biryani",
+      "price": 280,
+      "description": "Fragrant long-grain basmati rice cooked with succulent chicken and aromatic spices.",
+      "is_veg": false,
+      "image": "food_images/chicken_biryani.jpg"
+    }
+  }
+]

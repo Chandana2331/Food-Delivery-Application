@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ restaurant.name }} | foodapp{% endblock %}
+
+{% block extra_css %}
+<style>
+    .restaurant-banner {
+        height: 250px;
+        background-color: #333;
+        position: relative;
+        overflow: hidden;
+        margin-top: -1.5rem;
+    }
+
+    .banner-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.7;
+    }
+
+    .banner-content {
+        position: absolute;
+        bottom: 2rem;
+        left: 2rem;
+        color: #fff;
+    }
+
+    .menu-section {
+        background: #fff;
+        border-radius: 20px;
+        margin-top: -30px;
+        position: relative;
+        padding: 2rem;
+        box-shadow: 0 -10px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .food-item-container {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+    }
+
+    .food-item-info {
+        flex: 1;
+        padding-right: 1.5rem;
+    }
+
+    .food-item-img-container {
+        width: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .food-item-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 16px;
+        object-fit: cover;
+        margin-bottom: 12px;
+    }
+
+    .add-btn-container {
+        width: 100px;
+    }
+
+    .btn-add {
+        background-color: #fff;
+        color: var(--primary-red);
+        border: 1px solid #d4d5d9;
+        font-weight: 700;
+        width: 100%;
+        border-radius: 100px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        padding: 6px 0;
+        transition: all 0.2s ease;
+    }
+
+    .btn-add:hover {
+        background-color: #f8f8f8;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-add:active {
+        transform: scale(0.95);
+    }
+
+    .quantity-control {
+        background-color: #fff;
+        border: 1px solid #d4d5d9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 100px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        padding: 6px 12px;
+        font-weight: 700;
+        color: var(--primary-red);
+        width: 100%;
+    }
+
+    .control-btn {
+        cursor: pointer;
+        padding: 0 4px;
+        transition: transform 0.1s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .control-btn:active {
+        transform: scale(0.8);
+    }
+
+    .veg-icon {
+        font-size: 0.75rem;
+        color: #10b981;
+        border: 1px solid #10b981;
+        padding: 1px;
+        margin-right: 5px;
+    }
+
+    .non-veg-icon {
+        font-size: 0.75rem;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+        padding: 1px;
+        margin-right: 5px;
+    }
+
+    .customize-btn {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        cursor: pointer;
+        padding: 0;
+        border: none;
+        background: none;
+        transition: color 0.2s;
+    }
+
+    .customize-btn:hover {
+        color: var(--primary-red);
+    }
+
+    .smallest {
+        font-size: 0.6rem;
+    }
+
+    .modal-content {
+        background: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+</div>
+
+<div class="restaurant-banner animate-fade-in">
+    {% if restaurant.image %}
+    <img src="{{ restaurant.image.url }}" class="banner-img" alt="{{ restaurant.name }}">
+    {% else %}
+    <img src="https://via.placeholder.com/1200x500?text={{ restaurant.name }}" class="banner-img"
+        alt="{{ restaurant.name }}">
+    {% endif %}
+    <div class="banner-content">
+        <h1 class="fw-bold mb-1">{{ restaurant.name }}</h1>
+        <div class="d-flex align-items-center">
+            <span class="rating-badge me-3"><i class="fas fa-star small"></i> {{ restaurant.rating }}</span>
+            <span class="text-white-50">{{ restaurant.category }} • {{ restaurant.distance }} km</span>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="menu-section animate-fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Our Menu</h4>
+            <span class="text-muted small">{{ food_items|length }} Items</span>
+        </div>
+
+        {% for item in food_items %}
+        <div class="food-item-container">
+            <div class="food-item-info">
+                <div>
+                    {% if item.is_veg %}
+                    <i class="far fa-dot-circle veg-icon"></i><span class="text-success small fw-bold">VEG</span>
+                    {% else %}
+                    <i class="far fa-dot-circle non-veg-icon"></i><span class="text-danger small fw-bold">NON-VEG</span>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mb-1">{{ item.name }}</h5>
+                <div class="fw-bold mb-1">₹{{ item.price }}</div>
+                <button class="customize-btn mb-2"
+                    onclick="openCustomizeModal({{ item.id }}, '{{ item.name|escapejs }}', {{ item.price }})">
+                    Customize <i class="fas fa-chevron-right smallest"></i>
+                </button>
+                <p class="text-muted small mb-0">{{ item.description }}</p>
+            </div>
+
+            <div class="food-item-img-container">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="food-item-img border shadow-sm" alt="{{ item.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/120x120?text={{ item.name }}"
+                    class="food-item-img border shadow-sm" alt="{{ item.name }}">
+                {% endif %}
+
+                <div class="add-btn-container" id="control-{{ item.id }}">
+                    {% if item.cart_quantity > 0 %}
+                    <div class="quantity-control">
+                        <span class="control-btn" onclick="updateCart({{ item.id }}, 'decrease')"><i
+                                class="fas fa-minus"></i></span>
+                        <span id="qty-text-{{ item.id }}">{{ item.cart_quantity }}</span>
+                        <span class="control-btn" onclick="updateCart({{ item.id }}, 'increase')"><i
+                                class="fas fa-plus"></i></span>
+                    </div>
+                    {% else %}
+                    <button class="btn btn-add" onclick="addToCart({{ item.id }})">+ ADD</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center py-5 text-muted">No items available in the menu.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Customization Modal -->
+<div class="modal fade" id="customizeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="modalFoodName">Food Name</h5>
+                    <p class="text-muted small mb-0">Base Price: ₹<span id="modalBasePrice">0</span></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <h6 class="fw-bold mb-3">Add-ons</h6>
+                <div
+                    class="form-check d-flex justify-content-between align-items-center mb-3 p-3 rounded-3 border bg-light bg-opacity-50">
+                    <div>
+                        <input class="form-check-input customization-option ms-0 me-3" type="checkbox"
+                            value="Extra Cheese" data-price="20" id="optCheese">
+                        <label class="form-check-label fw-medium" for="optCheese">Extra Cheese</label>
+                    </div>
+                    <span class="text-muted small">+ ₹20</span>
+                </div>
+                <div
+                    class="form-check d-flex justify-content-between align-items-center mb-3 p-3 rounded-3 border bg-light bg-opacity-50">
+                    <div>
+                        <input class="form-check-input customization-option ms-0 me-3" type="checkbox"
+                            value="Extra Sauce" data-price="10" id="optSauce">
+                        <label class="form-check-label fw-medium" for="optSauce">Extra Sauce</label>
+                    </div>
+                    <span class="text-muted small">+ ₹10</span>
+                </div>
+                <div
+                    class="form-check d-flex justify-content-between align-items-center mb-0 p-3 rounded-3 border bg-light bg-opacity-50">
+                    <div>
+                        <input class="form-check-input customization-option ms-0 me-3" type="checkbox"
+                            value="Large Size" data-price="40" id="optLarge">
+                        <label class="form-check-label fw-medium" for="optLarge">Large Size</label>
+                    </div>
+                    <span class="text-muted small">+ ₹40</span>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 d-flex justify-content-between align-items-center px-4 pb-4">
+                <div>
+                    <span class="text-muted small d-block">Final Price</span>
+                    <h4 class="fw-bold mb-0 text-primary-red">₹<span id="modalTotalPrice">0</span></h4>
+                </div>
+                <button type="button" class="btn btn-primary-red px-5 py-2 fw-bold" id="btnConfirmCustomize">Add to
+                    Cart</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentModalItem = { id: null, price: 0 };
+    const customizeModal = new bootstrap.Modal(document.getElementById('customizeModal'));
+
+    function openCustomizeModal(itemId, name, price) {
+        currentModalItem = { id: itemId, price: price };
+        $('#modalFoodName').text(name);
+        $('#modalBasePrice').text(price);
+        $('#modalTotalPrice').text(price);
+
+        // Reset checkboxes
+        $('.customization-option').prop('checked', false);
+
+        customizeModal.show();
+    }
+
+    $('.customization-option').on('change', function () {
+        let total = currentModalItem.price;
+        $('.customization-option:checked').each(function () {
+            total += parseInt($(this).data('price'));
+        });
+        $('#modalTotalPrice').text(total);
+    });
+
+    $('#btnConfirmCustomize').on('click', function () {
+        let options = [];
+        $('.customization-option:checked').each(function () {
+            options.push($(this).val());
+        });
+
+        addToCart(currentModalItem.id, options);
+        customizeModal.hide();
+    });
+
+    function addToCart(itemId, options = []) {
+        $.ajax({
+            url: "{% url 'add_to_cart' %}",
+            type: "POST",
+            data: {
+                'item_id': itemId,
+                'options[]': options
+            },
+            success: function (response) {
+                if (response.status === 'success') {
+                    renderQuantityControl(itemId, response.quantity);
+                    updateGlobalCartCount(response.cart_count);
+                }
+            }
+        });
+    }
+
+    function updateCart(itemId, action) {
+        $.ajax({
+            url: "{% url 'update_cart' %}",
+            type: "POST",
+            data: {
+                'item_id': itemId,
+                'action': action
+            },
+            success: function (response) {
+                if (response.status === 'success') {
+                    if (response.quantity > 0) {
+                        $(`#qty-text-${itemId}`).text(response.quantity);
+                    } else {
+                        renderAddButton(itemId);
+                    }
+                    updateGlobalCartCount(response.cart_count);
+                }
+            }
+        });
+    }
+
+    function renderQuantityControl(itemId, qty) {
+        $(`#control-${itemId}`).html(`
+                <div class="quantity-control animate-fade-in" style="animation-duration: 0.2s">
+                    <span class="control-btn" onclick="updateCart(${itemId}, 'decrease')"><i class="fas fa-minus"></i></span>
+                    <span id="qty-text-${itemId}">${qty}</span>
+                    <span class="control-btn" onclick="updateCart(${itemId}, 'increase')"><i class="fas fa-plus"></i></span>
+                </div>
+            `);
+    }
+
+    function renderAddButton(itemId) {
+        $(`#control-${itemId}`).html(`
+                <button class="btn btn-add animate-fade-in" style="animation-duration: 0.2s" onclick="addToCart(${itemId})">+ ADD</button>
+            `);
+    }
+</script>
+{% endblock %}

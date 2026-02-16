@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore Restaurants | foodapp{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-btn-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .restaurant-card-img {
+        height: 160px;
+        object-fit: cover;
+    }
+
+    .rating-badge {
+        background-color: #48c479;
+        color: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .restaurant-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .category-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 animate-fade-in">
+    <div class="col-md-6">
+        <h2 class="fw-bold mb-0">Discover Restaurants</h2>
+        <p class="text-muted">Tasty food delivered to your doorstep</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-white shadow-sm border rounded-pill dropdown-toggle" type="button" id="sortDropdown"
+                data-bs-toggle="dropdown">
+                Sort by: {{ sort_by|title }}
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?category={{ category_filter }}&sort=rating">Rating</a></li>
+                <li><a class="dropdown-item" href="?category={{ category_filter }}&sort=distance">Distance</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="filter-btn-group animate-fade-in">
+    <a href="?category=All&sort={{ sort_by }}"
+        class="btn btn-outline-primary-red rounded-pill {% if category_filter == 'All' %}active{% endif %}">All</a>
+    <a href="?category=Veg&sort={{ sort_by }}"
+        class="btn btn-outline-primary-red rounded-pill {% if category_filter == 'Veg' %}active{% endif %}">Pure Veg</a>
+    <a href="?category=Non-Veg&sort={{ sort_by }}"
+        class="btn btn-outline-primary-red rounded-pill {% if category_filter == 'Non-Veg' %}active{% endif %}">Non-Veg</a>
+    <a href="?category=Mixed&sort={{ sort_by }}"
+        class="btn btn-outline-primary-red rounded-pill {% if category_filter == 'Mixed' %}active{% endif %}">Mixed</a>
+</div>
+
+<div class="row g-4 animate-fade-in">
+    {% for restaurant in restaurants %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'restaurant_detail' restaurant.id %}" class="text-decoration-none text-dark">
+            <div class="card h-100">
+                {% if restaurant.image %}
+                <img src="{{ restaurant.image.url }}" class="card-img-top restaurant-card-img"
+                    alt="{{ restaurant.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/300x160?text={{ restaurant.name }}"
+                    class="card-img-top restaurant-card-img" alt="{{ restaurant.name }}">
+                {% endif %}
+                <div class="card-body p-3">
+                    <h5 class="card-title fw-bold mb-1 text-truncate">{{ restaurant.name }}</h5>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="rating-badge me-2">
+                            <i class="fas fa-star small"></i> {{ restaurant.rating }}
+                        </span>
+                        <span class="restaurant-meta">• {{ restaurant.distance }} km</span>
+                    </div>
+                    <div class="restaurant-meta text-truncate">
+                        {{ restaurant.category }} • ₹{{ restaurant.price_per_item }} for one
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <img src="https://cdn-icons-png.flaticon.com/512/2647/2647589.png" alt="No results"
+            style="width: 120px; opacity: 0.5;">
+        <h4 class="mt-3 text-muted">No restaurants found in this category.</h4>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
